@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.SocketException
 import java.util.concurrent.ConcurrentHashMap
 
 data class RumbleCommand(val slotId: Int, val largeMotor: Int, val smallMotor: Int)
@@ -109,8 +108,7 @@ class UdpRelayClient(private val coroutineScope: CoroutineScope) {
                             packet.setData(serializer.serializeState(s))
                             socket.send(packet)
                         } catch (e: Exception) {
-                            if (e is SocketException) handleSocketClosure()
-                            break
+                            Log.w(TAG, "Failed to send state packet: ${e.message}")
                         }
                     }
                 }
@@ -132,8 +130,7 @@ class UdpRelayClient(private val coroutineScope: CoroutineScope) {
                             packet.setData(serializer.serializeBattery(s))
                             socket.send(packet)
                         } catch (e: Exception) {
-                            if (e is SocketException) handleSocketClosure()
-                            break
+                            Log.w(TAG, "Failed to send battery packet: ${e.message}")
                         }
                     }
                 }
